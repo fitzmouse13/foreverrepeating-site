@@ -12,6 +12,7 @@
       --text: #f4f4f5;
       --text-muted: #71717a;
       --accent: #a1a1aa;
+      --highlight: #e4e4e7;
     }
 
     * {
@@ -38,9 +39,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.75rem;
+      gap: 1.25rem;
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
     }
 
     .topbar {
@@ -64,20 +65,82 @@
       color: var(--text);
     }
 
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.75rem;
+    }
+
+    .deck-select {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .deck-select:focus {
+      border-color: var(--accent);
+    }
+
+    .deck-select:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .random-toggle-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .random-toggle-btn:hover,
+    .random-toggle-btn:focus-visible {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .random-toggle-btn.active {
+      background: #27272a;
+      color: var(--highlight);
+      border-color: var(--accent);
+    }
+
     .card {
       width: 100%;
-      min-height: 280px;
+      min-height: 290px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 6px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2.5rem;
+      padding: 2.75rem 2.5rem 2.5rem;
       text-align: center;
       cursor: pointer;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       transition: transform 0.08s ease, border-color 0.15s ease;
+      position: relative;
     }
 
     .card:hover {
@@ -86,6 +149,16 @@
 
     .card:active {
       transform: scale(0.985);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
     .card-text {
@@ -149,23 +222,45 @@
       <a class="back-link" href="../../">&larr; Lab</a>
     </nav>
 
+    <div class="controls-row">
+      <select class="deck-select" id="deckChooser" aria-label="Select Oblique Strategies deck" onchange="changeDeck(this.value)">
+        <optgroup label="Unified &amp; Custom">
+          <option value="omni" selected>Omni Super Deck (All Editions + Dutiful)</option>
+          <option value="superCanonical">Historical Super Deck (Editions 1–5)</option>
+          <option value="dutiful">Dutiful Studio Edition</option>
+        </optgroup>
+        <optgroup label="Historical Canonical Editions">
+          <option value="ed1">Edition 1 (1975)</option>
+          <option value="ed2">Edition 2 (1978)</option>
+          <option value="ed3">Edition 3 (1979)</option>
+          <option value="ed4">Edition 4 (1996 Norton)</option>
+          <option value="ed5">Edition 5 (2001+)</option>
+        </optgroup>
+      </select>
+
+      <button class="random-toggle-btn" id="randomToggle" type="button" aria-pressed="false" onclick="toggleRandomMode()">
+        <span aria-hidden="true">&#9889;</span> Random Deck
+      </button>
+    </div>
+
     <div class="card" id="card" onclick="drawNext()" role="button" tabindex="0">
+      <div class="card-badge" id="cardBadge">Omni Super Deck</div>
       <p class="card-text" id="cardText">Click or press Space to draw</p>
     </div>
 
     <footer class="meta">
-      <div id="deckCounter">Deck: Ready</div>
+      <div id="deckCounter">Drawn: 0 / 0</div>
       <div class="shortcuts"><span>Space</span> Draw &nbsp; <span>←</span> Back &nbsp; <span>→</span> Next</div>
     </footer>
 
     <p class="attribution">
-      Unofficial studio utility based on <em>Oblique Strategies</em> by Brian Eno &amp; Peter Schmidt.
+      Unofficial studio utility based on <em>Oblique Strategies</em> by Brian Eno &amp; Peter Schmidt (plus the custom Dutiful Studio Edition).
       <a href="https://enoshop.co.uk/products/oblique-strategies" target="_blank" rel="noopener">Official edition at Eno Shop &nearr;</a>
     </p>
   </main>
 
   <script>
-    const canonicalDeck = [
+    const ed1 = [
       "Abandon normal instruments", "Accept advice", "Accretion", "A line has two sides",
       "Allow an easement (an easement is the abandonment of a stricture)", "Always first steps",
       "Are there sections? Consider transitions", "Ask people to work against their better judgement",
@@ -213,6 +308,186 @@
       "You don't have to be ashamed of using your own ideas"
     ];
 
+    const ed2Additions = [
+      "Always give yourself credit for having more than personality",
+      "Be extravagant", "Disciplined self-indulgence", "Do something sudden, destructive and unpredictable",
+      "Idiot glee (?)", "Instead of changing the thing, change the world around it",
+      "Is the style right?", "It is simply a matter of work", "Magnify the most difficult details",
+      "Move towards the untrustworthy", "Not building a wall; making a brick",
+      "Once the search has begun, something will be found", "Only a part, not the whole",
+      "Retrace your steps", "State the problem as clearly as possible in words",
+      "Take away the important parts", "Use cliches", "What context would look right?"
+    ];
+    const ed2 = Array.from(new Set([...ed1, ...ed2Additions]));
+
+    const ed3 = ed2.filter(c => c !== "Twang vt." && c !== "Courtesies and humanities");
+
+    const ed4 = [
+      "Abandon normal instruments", "Accept advice", "Assemble some of the elements in a group and treat the group",
+      "Balance the consistency principle with the inconsistency principle", "Be dirty", "Be less critical more often",
+      "Breathe more deeply", "Bridges -build -burn", "Cascades", "Change instrument roles",
+      "Change nothing and continue with immaculate consistency", "Children's voices -speaking -singing",
+      "Cluster analysis", "Consider different fading systems", "Consider transitions",
+      "Consult other sources -promising -unpromising", "Convert a melodic element into a rhythmic element",
+      "Cut a vital connection", "Decorate, decorate", "Define an area as 'safe' and use it as an anchor",
+      "Describe the landscape in which this belongs", "Discard an axiom", "Disciplined self-indulgence",
+      "Disconnect from desire", "Discover the recipes you are using and abandon them", "Distorting time",
+      "Do nothing for as long as possible", "Don't be afraid of things because they're easy to do",
+      "Don't be frightened of cliches", "Don't be frightened to display your talents",
+      "Don't break the silence", "Don't stress one thing more than another", "Do something boring",
+      "Do the cleaning", "Do the words need changing?", "Do we need holes?", "Emphasize differences",
+      "Emphasize repetitions", "Emphasize the flaws", "Faced with a choice, do both (given by Dieter Rot)",
+      "Find a safe part and use it as an anchor", "Get your neck massaged", "Ghost echoes",
+      "Give the game away", "Give way to your worst impulse", "Go outside. Shut the door.",
+      "Go slowly all the way round the outside", "Go to an extreme, move back to a more comfortable place",
+      "Honor thy error as a hidden intention", "How would someone else do it?",
+      "Humanize something free of error", "Imagine the music as a moving chain or caterpillar",
+      "Imagine the piece as a set of disconnected events", "Infinitesimal gradations",
+      "Intentions -credibility of -nobility of -humility of", "Into the impossible", "Is it finished?",
+      "Is the tuning appropriate?", "Is there something missing?", "Just carry on",
+      "Left channel, right channel, centre channel", "Listen in total darkness, or in a very large room, very quietly",
+      "Listen to the quiet voice", "Look at a very small object, look at its centre",
+      "Look at the order in which you do things", "Look closely at the most embarrassing details and amplify them",
+      "Lost in useless territory", "Lowest common denominator check -single beat -single note -single riff",
+      "Make a blank valuable by putting it in an exquisite frame", "Make an exhaustive list of everything you might do and do the last thing on the list",
+      "Mechanicalise something idiosyncratic", "Mute and continue", "Only one element of each kind",
+      "(Organic) machinery", "Overtly resist change", "Paparazzi framing", "Put in earplugs",
+      "Question the heroic approach", "Remember those quiet evenings", "Remove ambiguities and convert to specifics",
+      "Remove specifics and convert to ambiguities", "Repetition is a form of change", "Reverse",
+      "Short circuit", "Shut the door and listen from outside", "Simple subtraction",
+      "Slow preparation, fast execution", "Spectrum analysis", "Take a break",
+      "Take away the elements in order of apparent non-importance", "Tape loop moves",
+      "The inconsistency principle", "The tape is now the music", "Think of the radio", "Tidy up",
+      "Towards the insignificant", "Trust in the you of now", "Turn it upside down", "Use 'unqualified' people",
+      "Use an old idea", "Use an unacceptable colour", "Use fewer notes", "Use filters",
+      "Voice your suspicions", "Water", "What are the sections sections of? Imagine a caterpillar moving",
+      "What are you really thinking about just now? Incorporate", "What is the reality of the situation?",
+      "What mistakes did you make last time?", "What would your closest friend do?",
+      "What wouldn't you do?", "Work at a different speed", "Would anyone want it?",
+      "You are an engineer", "You can only make one dot at a time",
+      "You don't have to be ashamed of using your own ideas"
+    ];
+
+    const ed5 = Array.from(new Set([...ed1, ...ed4]));
+
+    const dutiful = [
+      "Listen to the room's ambient noise floor before powering on the monitors.",
+      "Turn the monitoring volume down until you must strain to hear the lowest harmonic.",
+      "Step outside the room and listen to the arrangement through an open doorway.",
+      "Allow the reverb tail to decay to absolute zero before initiating the next phrase.",
+      "Check whether the silence between sections is an intentional boundary or mere emptiness.",
+      "Evaluate the mix in mono from the farthest corner of the space.",
+      "Wait thirty seconds in total silence after stopping playback before making a judgment.",
+      "Treat the physical air in the room as your primary passive filter.",
+      "Distinguish between what is truly dynamic and what is simply unbalanced.",
+      "Close your eyes and point to where each voice sits in the three-dimensional field.",
+      "Notice where your attention wanders during playback; that is where the work is needed.",
+      "Trace the gain structure from the first oscillator to the master bus; eliminate hidden clipping.",
+      "A properly set high-pass filter is an act of courtesy to the low end.",
+      "Re-seat physical audio and control cables; inspect for ground hum and strain.",
+      "Do not use compression to solve a problem that belongs to the volume fader.",
+      "Match perceived loudness meticulously when toggling any plugin bypass.",
+      "Clean the potentiometers and faders before suspecting a software failure.",
+      "Verify the acoustic phase relationship between the direct signal and the ambient microphone.",
+      "Calibrate your meters to protect dynamic range, not to chase peak level.",
+      "Examine the 250 Hz to 500 Hz region; remove accumulation before adding brightness.",
+      "Ground loops are physical problems; solve them with proper wiring, not digital filtering.",
+      "Document your routing and patch points on paper before tearing down the session.",
+      "Remove the element you are most protective of; evaluate whether the piece survives.",
+      "Can this section fulfill its duty with only two simultaneous voices?",
+      "Extend the transition to twice its current duration; give the ear time to settle.",
+      "Do not disguise an incomplete musical idea with heavy modulation.",
+      "If a motif resists development, honor it as a concise statement and stop pushing.",
+      "Serve the element that is already working; do not crowd it with accompaniment.",
+      "Allow a single phrase to repeat until its meaning transforms into pure texture.",
+      "Examine whether an arrangement problem is actually a frequency conflict.",
+      "Resist resolving the harmonic tension prematurely; let it hover.",
+      "Two clear voices speaking in dialogue carry more weight than six competing textures.",
+      "Cut the intro to the exact moment the core musical argument begins.",
+      "If every layer is wide, nothing is wide. Anchor the center.",
+      "Feel the acoustic resonance of the instrument against your body before amplifying it.",
+      "Tune by pure fifths from the lowest pitch upward; listen to the beating between strings.",
+      "Sustained tone demands steady intention, not physical force. Relax your grip.",
+      "Explore the overtone series above the harmonics before fretting a note.",
+      "Let the EBow locate the string's natural node rather than forcing the vibration.",
+      "Respect the physical mass and tension of heavier strings; give the note time to speak.",
+      "Shift the pick position along the string length to shape timbre organically.",
+      "Let a single chord ring out until the acoustic vibration completely ceases.",
+      "Allow the physical strike of the pick to announce the pitch, then surrender to the fundamental.",
+      "Practice the transition unamplified ten times with complete physical presence.",
+      "A change in string gauge changes the instrument's entire harmonic envelope.",
+      "Assign a single, unhurried modulator to a parameter you normally leave static.",
+      "Let two unsynchronized cycles drift against each other across several minutes.",
+      "Use white or pink noise not as an effect, but as a subtle floor of continuous life.",
+      "Reduce filter resonance until the natural harmonic spectrum reappears.",
+      "Model a physical acoustic law rather than defaulting to an idealized waveform.",
+      "Allow the attack stage of an envelope to lag slightly behind the note onset.",
+      "Route audio-rate modulation into a control input; observe where timbre becomes pitch.",
+      "Limit the synthesis patch to one primary oscillator and one carefully shaped envelope.",
+      "Allow a generative patch to run undisturbed for ten minutes; listen for emergent patterns.",
+      "Use convolution to place synthetic sound into a documented, physical architectural space.",
+      "Modulate decay time across the phrase instead of adjusting filter cutoff.",
+      "Introduce a microtonal offset to a secondary voice; listen to the slow phase beating.",
+      "Turn off the visual grid; align transients by ear and feel alone.",
+      "Slow the tempo down until the space between downbeats feels spacious, not empty.",
+      "Let the rhythmic accompaniment breathe by removing anticipatory ghost notes.",
+      "A human hesitation in timing often carries more emotional weight than rigid precision.",
+      "Evaluate the groove at half speed to understand where the weight actually falls.",
+      "Does this pattern require a kick drum, or does the bassline already define the pulse?",
+      "Treat the drum machine with the patience of a church organ: long holds, sudden absences.",
+      "Shift one secondary rhythmic element three milliseconds late; notice the change in gravity.",
+      "Allow the tempo to remain steady while the subdivision density shifts naturally.",
+      "Rhythm is the architecture of time; do not build unnecessary walls.",
+      "Clean and clear the work surface completely before opening the project.",
+      "Print the software instrument to an audio track; commit to the take and archive the MIDI.",
+      "Perform the automation manually with a physical fader; keep the human contour.",
+      "A single calibrated microphone in a good position outperforms four corrective plugins.",
+      "Keep your instruments in tune with each other, not merely with a digital readout.",
+      "Honor the limitations of your physical equipment; they define your aesthetic boundary.",
+      "Organize your session tracks and color coding; clarity of layout brings clarity of mind.",
+      "Save an archival copy of raw multitracks alongside explicit tempo and tuning notes.",
+      "Do not make creative decisions when physical fatigue has compromised your ears.",
+      "Maintain the tools that sustain you: wipe down fretboards, coil cables properly.",
+      "Commit to a single complete take, including its minor imperfections.",
+      "Do not polish away the physical evidence that a human being played the instrument.",
+      "Ask what this piece asks of the listener, and whether that demand is fair.",
+      "Work with the intention of making something durable rather than timely.",
+      "If a section feels tedious to perform, it will feel twice as tedious to hear.",
+      "Step back and ask: does this sound serve the composition, or does it merely indulge me?",
+      "The listener's attention is a finite gift; do not waste it on indecision.",
+      "Build transitions that reward sustained attention rather than demand it.",
+      "Let the closing section fade out with the dignity of an unresolved thought.",
+      "Accept when a piece is finished; overworking an arrangement is often fear in disguise.",
+      "Patience is a technical skill. Practice it deliberately.",
+      "Focus on the work directly in front of you, not the eventual reception of it.",
+      "Begin with what is already present in the room.",
+      "True simplicity is the result of deep refinement, not an absence of thought.",
+      "Accept the acoustic reality of your space; work with its modes, not against them.",
+      "The quietest voice in the arrangement often dictates the emotional center.",
+      "Repetition requires disciplined attention; do not let the loop become background noise.",
+      "A clear limitation accepted willingly produces deeper work than infinite choice.",
+      "Step away from the screen; close your eyes and let your hands find the controls.",
+      "Treat every session as an act of service to the discipline of music."
+    ];
+
+    const superCanonical = Array.from(new Set([...ed1, ...ed2, ...ed3, ...ed4, ...ed5]));
+    const omni = Array.from(new Set([...superCanonical, ...dutiful]));
+
+    const DECKS = {
+      omni: { name: "Omni Super Deck", cards: omni },
+      superCanonical: { name: "Historical Super Deck", cards: superCanonical },
+      dutiful: { name: "Dutiful Studio Edition", cards: dutiful },
+      ed1: { name: "Edition 1 (1975)", cards: ed1 },
+      ed2: { name: "Edition 2 (1978)", cards: ed2 },
+      ed3: { name: "Edition 3 (1979)", cards: ed3 },
+      ed4: { name: "Edition 4 (1996 Norton)", cards: ed4 },
+      ed5: { name: "Edition 5 (2001+)", cards: ed5 }
+    };
+
+    const discreteDeckKeys = ['dutiful', 'ed1', 'ed2', 'ed3', 'ed4', 'ed5'];
+
+    let activeDeckKey = 'omni';
+    let isRandomDeckMode = false;
     let pool = [];
     let history = [];
     let historyIndex = -1;
@@ -227,13 +502,50 @@
     }
 
     function resetPool() {
-      pool = shuffle(canonicalDeck);
+      pool = shuffle(DECKS[activeDeckKey].cards);
     }
 
-    function updateView(text) {
-      document.getElementById('cardText').textContent = text;
+    function changeDeck(deckKey) {
+      if (!DECKS[deckKey]) return;
+      activeDeckKey = deckKey;
+      history = [];
+      historyIndex = -1;
+      resetPool();
+      document.getElementById('cardBadge').textContent = DECKS[activeDeckKey].name;
+      document.getElementById('cardText').textContent = "Deck switched. Click or press Space to draw.";
+      document.getElementById('deckCounter').textContent = `Drawn: 0 / ${DECKS[activeDeckKey].cards.length}`;
+    }
+
+    function toggleRandomMode() {
+      isRandomDeckMode = !isRandomDeckMode;
+      const btn = document.getElementById('randomToggle');
+      const select = document.getElementById('deckChooser');
+
+      btn.classList.toggle('active', isRandomDeckMode);
+      btn.setAttribute('aria-pressed', String(isRandomDeckMode));
+      select.disabled = isRandomDeckMode;
+
+      history = [];
+      historyIndex = -1;
+
+      if (isRandomDeckMode) {
+        document.getElementById('cardBadge').textContent = "Random Deck Mode";
+        document.getElementById('cardText').textContent = "Chaos active. Click or press Space to draw from a random deck.";
+        document.getElementById('deckCounter').textContent = "Mode: Chaotic Roll";
+      } else {
+        changeDeck(select.value);
+      }
+    }
+
+    function updateView(entry) {
+      document.getElementById('cardBadge').textContent = entry.deckName;
+      document.getElementById('cardText').textContent = entry.text;
       const drawn = historyIndex + 1;
-      document.getElementById('deckCounter').textContent = `Drawn: ${drawn} / ${canonicalDeck.length}`;
+      if (isRandomDeckMode) {
+        document.getElementById('deckCounter').textContent = `Drawn: ${drawn} (Chaos Mode)`;
+      } else {
+        document.getElementById('deckCounter').textContent = `Drawn: ${drawn} / ${DECKS[activeDeckKey].cards.length}`;
+      }
     }
 
     function drawNext() {
@@ -243,14 +555,25 @@
         return;
       }
 
-      if (pool.length === 0) {
-        resetPool();
+      let chosenText;
+      let originName;
+
+      if (isRandomDeckMode) {
+        const randomKey = discreteDeckKeys[Math.floor(Math.random() * discreteDeckKeys.length)];
+        const deckObj = DECKS[randomKey];
+        chosenText = deckObj.cards[Math.floor(Math.random() * deckObj.cards.length)];
+        originName = deckObj.name;
+      } else {
+        if (pool.length === 0) {
+          resetPool();
+        }
+        chosenText = pool.pop();
+        originName = DECKS[activeDeckKey].name;
       }
 
-      const card = pool.pop();
-      history.push(card);
+      history.push({ text: chosenText, deckName: originName });
       historyIndex++;
-      updateView(card);
+      updateView(history[historyIndex]);
     }
 
     function drawPrevious() {
@@ -261,9 +584,9 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Enter' && e.target.closest('a')) {
-        return;
-      }
+      if (e.target.tagName === 'SELECT') return;
+      if (e.code === 'Enter' && e.target.closest('a')) return;
+      if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest('button')) return;
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault();
         drawNext();
@@ -277,6 +600,8 @@
     });
 
     resetPool();
+    document.getElementById('cardBadge').textContent = DECKS[activeDeckKey].name;
+    document.getElementById('deckCounter').textContent = `Drawn: 0 / ${DECKS[activeDeckKey].cards.length}`;
   </script>
 </body>
 </html>
