@@ -128,8 +128,15 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    const activeEl = document.activeElement;
+    const focusedLink =
+      (e.target && e.target.closest && e.target.closest('a[href]')) ||
+      (activeEl && activeEl.closest && activeEl.closest('a[href]'));
+    if (focusedLink && (e.code === 'Enter' || e.code === 'Space' || e.code.startsWith('Arrow'))) {
+      return;
+    }
     if (e.code === 'Space' || e.code === 'Enter') {
-      if (document.activeElement === muteBtn) return;
+      if (activeEl === muteBtn || (e.target && e.target.closest && e.target.closest('button'))) return;
       e.preventDefault();
       audio.unlock();
       fsm.userToggleSwitch();
