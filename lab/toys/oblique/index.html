@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oblique Strategies</title>
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --card-bg: #18181b;
+      --card-border: #27272a;
+      --text: #f4f4f5;
+      --text-muted: #71717a;
+      --accent: #a1a1aa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.75rem;
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      padding: 0 0.25rem;
+    }
+
+    .back-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.02em;
+      transition: color 0.15s ease;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      min-height: 280px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+    }
+
+    .card:active {
+      transform: scale(0.985);
+    }
+
+    .card-text {
+      font-size: 1.35rem;
+      line-height: 1.55;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      width: 100%;
+      padding: 0 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .shortcuts span {
+      display: inline-block;
+      border: 1px solid var(--card-border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .attribution {
+      width: 100%;
+      padding: 0.75rem 0.5rem 0;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .attribution a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color 0.15s ease;
+    }
+
+    .attribution a:hover,
+    .attribution a:focus-visible {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <nav class="topbar" aria-label="Lab navigation">
+      <a class="back-link" href="../../">&larr; Lab</a>
+    </nav>
+
+    <div class="card" id="card" onclick="drawNext()" role="button" tabindex="0">
+      <p class="card-text" id="cardText">Click or press Space to draw</p>
+    </div>
+
+    <footer class="meta">
+      <div id="deckCounter">Deck: Ready</div>
+      <div class="shortcuts"><span>Space</span> Draw &nbsp; <span>←</span> Back &nbsp; <span>→</span> Next</div>
+    </footer>
+
+    <p class="attribution">
+      Unofficial studio utility based on <em>Oblique Strategies</em> by Brian Eno &amp; Peter Schmidt.
+      <a href="https://enoshop.co.uk/products/oblique-strategies" target="_blank" rel="noopener">Official edition at Eno Shop &nearr;</a>
+    </p>
+  </main>
+
+  <script>
+    const canonicalDeck = [
+      "Abandon normal instruments", "Accept advice", "Accretion", "A line has two sides",
+      "Allow an easement (an easement is the abandonment of a stricture)", "Always first steps",
+      "Are there sections? Consider transitions", "Ask people to work against their better judgement",
+      "Ask your body", "Assemble some of the instruments in a group and treat the group",
+      "Balance the consistency principle with the inconsistency principle", "Be dirty",
+      "Breathe more deeply", "Bridges -build -burn", "Cascades", "Change instrument roles",
+      "Change nothing and continue with immaculate consistency", "Children's voices -speaking -singing",
+      "Cluster analysis", "Consider different fading systems", "Consult other sources -promising -unpromising",
+      "Convert a melodic element into a rhythmic element", "Courtesies and humanities",
+      "Cut a vital connection", "Decorate, decorate", "Define an area as 'safe' and use it as an anchor",
+      "Destroy -nothing -the most important thing", "Discard an axiom", "Disconnect from desire",
+      "Discover the recipes you are using and abandon them", "Distorting time", "Do nothing for as long as possible",
+      "Don't be afraid of things because they're easy to do", "Don't be frightened of cliches",
+      "Don't be frightened to display your talents", "Don't break the silence", "Do something boring",
+      "Do the cleaning", "Do the words need changing?", "Do we need holes?", "Emphasize differences",
+      "Emphasize repetitions", "Emphasize the flaws", "Faced with a choice, do both (given by Dieter Rot)",
+      "Feedback recordings into an acoustic situation", "Fill every beat with something",
+      "Get your neck massaged", "Ghost echoes", "Give the game away", "Give way to your worst impulse",
+      "Go outside. Shut the door.", "Go slowly all the way round the outside",
+      "Honor thy error as a hidden intention", "How would you have done it?",
+      "Humanize something free of error", "Imagine the music as a moving chain or caterpillar",
+      "Imagine the music as a set of disconnected events", "Infinitesimal gradations",
+      "Intentions -credibility of -nobility of -humility of", "Into the impossible", "Is it finished?",
+      "Is the tuning appropriate?", "Is there something missing?", "Just carry on",
+      "Left channel, right channel, centre channel", "Listen in total darkness, or in a very large room, very quietly",
+      "Listen to the quiet voice", "Look at a very small object, look at its centre",
+      "Look at the order in which you do things", "Look closely at the most embarrassing details and amplify them",
+      "Lost in useless territory", "Lowest common denominator check -single beat -single note -single riff",
+      "Make a blank valuable by putting it in an exquisite frame", "Make a sudden, destructive unpredictable action; incorporate",
+      "Make an exhaustive list of everything you might do and do the last thing on the list",
+      "Mechanicalise something idiosyncratic", "Mute and continue", "Only one element of each kind",
+      "(Organic) machinery", "Overtly resist change", "Put in earplugs", "Question the heroic approach",
+      "Remember those quiet evenings", "Remove ambiguities and convert to specifics",
+      "Remove specifics and convert to ambiguities", "Repetition is a form of change", "Reverse",
+      "Short circuit (example: a man eating peas with the idea that they will improve his virility, shovels them into his lap)",
+      "Shut the door and listen from outside", "Simple subtraction", "Spectrum analysis",
+      "Take a break", "Take away the elements in order of apparent non-importance", "Tape loop moves",
+      "The inconsistency principle", "The tape is now the music", "Think of the radio", "Tidy up",
+      "Towards the insignificant", "Trust in the you of now", "Turn it upside down", "Twang vt.",
+      "Use an old idea", "Use an unacceptable colour", "Use fewer notes", "Use filters",
+      "Use 'unqualified' people", "Water", "What are you really thinking about just now? Incorporate",
+      "What is the reality of the situation?", "What mistakes did you make last time?",
+      "What would your closest friend do?", "What wouldn't you do?", "Work at a different speed",
+      "Would anybody want it?", "You are an engineer", "You can only make one dot at a time",
+      "You don't have to be ashamed of using your own ideas"
+    ];
+
+    let pool = [];
+    let history = [];
+    let historyIndex = -1;
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function resetPool() {
+      pool = shuffle(canonicalDeck);
+    }
+
+    function updateView(text) {
+      document.getElementById('cardText').textContent = text;
+      const drawn = historyIndex + 1;
+      document.getElementById('deckCounter').textContent = `Drawn: ${drawn} / ${canonicalDeck.length}`;
+    }
+
+    function drawNext() {
+      if (historyIndex < history.length - 1) {
+        historyIndex++;
+        updateView(history[historyIndex]);
+        return;
+      }
+
+      if (pool.length === 0) {
+        resetPool();
+      }
+
+      const card = pool.pop();
+      history.push(card);
+      historyIndex++;
+      updateView(card);
+    }
+
+    function drawPrevious() {
+      if (historyIndex > 0) {
+        historyIndex--;
+        updateView(history[historyIndex]);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Enter' && e.target.closest('a')) {
+        return;
+      }
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        drawNext();
+      } else if (e.code === 'ArrowLeft' || e.code === 'Backspace') {
+        e.preventDefault();
+        drawPrevious();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        drawNext();
+      }
+    });
+
+    resetPool();
+  </script>
+</body>
+</html>
