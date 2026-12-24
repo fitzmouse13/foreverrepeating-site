@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5e7cf" />
+  <title>Milo Sandbox — Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="lab-back" href="../../" aria-label="Back to Lab">← Lab</a>
+
+  <div class="top-controls">
+    <button id="btn-mute" type="button" class="icon-btn" aria-label="Toggle sound" aria-pressed="false" title="Sound (M)">🔊</button>
+    <button id="btn-save" type="button" class="icon-btn" aria-label="Save and transfer" title="Save / Transfer">⚙️</button>
+  </div>
+
+  <main class="shell">
+    <div class="stage-wrap">
+      <canvas id="stage" width="240" height="160" aria-label="Milo's sandbox stage"></canvas>
+      <div id="status-pill" class="status-pill" role="status" aria-live="polite">Tap Milo, the closet, or the capsule machine!</div>
+    </div>
+
+    <div class="emote-bar" id="emote-bar" aria-label="Milo's Emotes"></div>
+
+    <div class="quick-bar">
+      <button id="btn-closet" type="button" class="chunky-btn">Closet</button>
+      <button id="btn-drive" type="button" class="chunky-btn drive-btn">🚗 Drive</button>
+      <button id="btn-task" type="button" class="chunky-btn accent">Task Card</button>
+      <button id="btn-gacha" type="button" class="chunky-btn gacha-btn">
+        Capsule <span id="credit-badge" class="badge">0</span>
+      </button>
+    </div>
+  </main>
+
+  <div id="modal-closet" class="modal hidden" role="dialog" aria-modal="true" aria-label="Milo's Closet">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Milo's Closet</h2>
+        <button type="button" class="close-btn" data-close="modal-closet" aria-label="Close Milo's Closet">✕</button>
+      </div>
+      <div id="closet-grid" class="closet-grid"></div>
+    </div>
+  </div>
+
+  <div id="modal-map" class="modal hidden" role="dialog" aria-modal="true" aria-label="Choose Destination">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Where to, Milo?</h2>
+        <button type="button" class="close-btn" data-close="modal-map" aria-label="Close Destination Picker">✕</button>
+      </div>
+      <p class="muted">Pick a cozy spot to visit in Milo's car! Each spot has its own capsule prizes.</p>
+      <div id="map-grid" class="map-grid"></div>
+    </div>
+  </div>
+
+  <div id="modal-task" class="modal hidden" role="dialog" aria-modal="true" aria-label="Milo's Task">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="task-title">Milo's Task</h2>
+        <button type="button" class="close-btn" data-close="modal-task" aria-label="Close Milo's Task">✕</button>
+      </div>
+      <p id="task-prompt" class="task-prompt"></p>
+      <div id="task-options" class="task-options"></div>
+      <p id="task-feedback" class="task-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div id="modal-capsule" class="modal hidden" role="dialog" aria-modal="true" aria-label="Capsule Opened">
+    <div class="modal-card center">
+      <h2 id="capsule-title">Capsule Opened!</h2>
+      <div id="capsule-preview" class="capsule-preview" aria-hidden="true"></div>
+      <p id="capsule-desc" class="task-prompt"></p>
+      <p id="capsule-left" class="muted"></p>
+      <button id="btn-capsule-ok" type="button" class="chunky-btn accent">Awesome!</button>
+    </div>
+  </div>
+
+  <div id="modal-save" class="modal hidden" role="dialog" aria-modal="true" aria-label="Save and Transfer">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Save / Transfer</h2>
+        <button type="button" class="close-btn" data-close="modal-save" aria-label="Close Save and Transfer">✕</button>
+      </div>
+      <p class="muted">Copy this code to move Milo to another browser or device.</p>
+      <textarea id="save-code" rows="3" readonly aria-label="Export save code"></textarea>
+      <div class="save-actions">
+        <button id="btn-copy-code" type="button" class="chunky-btn">Copy Code</button>
+        <button id="btn-download-json" type="button" class="chunky-btn">Download .json</button>
+      </div>
+      <hr />
+      <label for="import-code" class="muted">Paste a <code>FOX1:</code> code to load/merge:</label>
+      <textarea id="import-code" rows="2" placeholder="FOX1:..."></textarea>
+      <div class="save-actions">
+        <button id="btn-import-code" type="button" class="chunky-btn accent">Load Code</button>
+        <button id="btn-reset-save" type="button" class="chunky-btn danger">Reset</button>
+      </div>
+      <p id="save-msg" class="task-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script data-goatcounter="https://fitzmouse.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
